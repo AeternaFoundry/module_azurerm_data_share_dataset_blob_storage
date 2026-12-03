@@ -29,6 +29,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_share_dataset_blob_storages : (
+        can(regex("^[\\w-]{2,90}$", v.name))
+      )
+    ])
+    error_message = "Dataset name can only contain number, letters, - and _, and must be between 2 and 90 characters long."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_share_dataset_blob_storages : (
+        (can(regex("^\\$root$|^\\$web$|^[0-9a-z-]+$", v.container_name))) && (length(v.container_name) >= 3 && length(v.container_name) <= 63) && (!can(regex("^-", v.container_name)))
+      )
+    ])
+    error_message = "all of: only lowercase alphanumeric characters and hyphens allowed; must be between 3 and 63 characters; cannot begin with a hyphen"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_share_dataset_blob_storages : (
+        can(regex("\\A([a-z0-9]{3,24})\\z", v.storage_account.name))
+      )
+    ])
+    error_message = "can only consist of lowercase letters and numbers, and must be between 3 and 24 characters long"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_share_dataset_blob_storages : (
         length(v.storage_account.resource_group_name) <= 90
       )
     ])
@@ -49,6 +73,14 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_share_dataset_blob_storages : (
+        can(regex("^[-\\w._()]+$", v.storage_account.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
   }
   validation {
     condition = alltrue([
@@ -74,6 +106,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
